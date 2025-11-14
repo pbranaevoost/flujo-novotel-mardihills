@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flujo WhatsApp First - Mardi Holding</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); 
+            min-height: 100vh; 
+            color: #1f2937; 
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        .header { 
+            text-align: center; 
+            color: white; 
+            margin-bottom: 30px; 
+            background: rgba(0,0,0,0.2);
+            padding: 25px;
+            border-radius: 15px;
+        }
+        .header h1 { 
+            font-size: 2.2rem; 
+            font-weight: 800; 
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p { font-size: 1.1rem; opacity: 0.95; margin-bottom: 15px; }
+        
+        .badge-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        .badge {
+            background: white;
+            color: #128C7E;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .info-box {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .info-box h3 {
+            color: #128C7E;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            border-bottom: 3px solid #25D366;
+            padding-bottom: 10px;
+        }
+        .info-list {
+            list-style: none;
+            padding: 0;
+        }
+        .info-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .info-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #25D366;
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+        
+        .flow-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        .phase-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #1f2937;
+            text-align: center;
+            margin: 30px 0 20px 0;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
+            border-radius: 10px;
+            border-left: 5px solid #128C7E;
+        }
+        
+        .node {
+            background: white;
+            border-radius: 10px;
+            padding: 18px 22px;
+            border: 3px solid;
+            margin: 10px;
+            text-align: center;
+            position: relative;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .node:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        
+        .node-whatsapp { 
+            border-color: #25D366; 
+            background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
+        }
+        .node-decision { 
+            border-color: #F59E0B; 
+            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+        }
+        .node-success { 
+            border-color: #10B981; 
+            background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+        }
+        .node-rescue { 
+            border-color: #EF4444; 
+            background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+        }
+        .node-email { 
+            border-color: #6366F1; 
+            background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+        }
+        .node-pulse { 
+            border-color: #8B5CF6; 
+            background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%);
+        }
+        
+        .node-title {
+            font-weight: 800;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            color: #1f2937;
+        }
+        .node-desc {
+            font-size: 0.8rem;
+            color: #64748B;
+            line-height: 1.4;
+            margin-top: 5px;
+        }
+        
+        .timing-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #F59E0B;
+            color: white;
+            border-radius: 12px;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .template-box {
+            background: #F8FAFC;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            text-align: left;
+            border-left: 4px solid #25D366;
+            font-style: italic;
+        }
+        
+        .arrow {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #128C7E;
+        }
+        
+        .split-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .path-container {
+            background: #F9FAFB;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #E5E7EB;
+        }
+        
+        .path-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .path-yes {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        
+        .path-no {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+        
+        .warning-box {
+            background: #FEF3C7;
+            padding: 15px;
+            border-radius: 8px;
+            color: #92400E;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: 2px solid #F59E0B;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .highlight-box {
+            background: #DBEAFE;
+            border-left: 4px solid #2563EB;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, #128C7E 0%, #075E54 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .cta-section h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 968px) {
+            .split-container { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.6rem; }
+            .node { max-width: 100%; margin: 10px 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Mkt Automation Mardi</h1>
+            <p>Simplified B2C Reactivation Flow - Mardi Holding Georgia</p>
+            <div class="badge-container">
+                <span class="badge">📱 WhatsApp Primary</span>
+                <span class="badge">🤖 IA Conversation Analysis</span>
+                <span class="badge">🎯 B2C Focus</span>
+                <span class="badge">🇬🇧 English Only</span>
+                <span class="badge">👥 ~8,500 Leads</span>
+            </div>
+        </div>
+        
+        <div class="flow-container">
+            <div class="phase-title">🚀 INITIAL CONTACT - WhatsApp Template</div>
+            
+            <div style="text-align: center;">
+                <div class="node node-whatsapp" style="display: inline-block; max-width: 600px;">
+                    <div class="node-title">📱 WhatsApp Template - Initial Outreach</div>
+                    <div class="node-desc">Sent to all ~8,500 B2C leads with valid phone numbers<br><strong>Misma plantilla inicial. Priorizar Purpose Investment</strong></div>
+                    <a href="https://drive.google.com/file/d/1XfC9MUZ0y8-PrBIrWH03o7Fvd5J4g2Ot/view?usp=drive_link" target="_blank" style="display: inline-block; background: #25D366; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-top: 15px; font-size: 0.85rem;">📄 Ver Template</a>
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <div class="phase-title">🔀 BIFURCATION - Response Analysis</div>
+            
+            <div class="split-container">
+                <!-- PATH A: INICIA CONVERSACIÓN -->
+                <div class="path-container">
+                    <div class="path-title path-yes">✅ INITIATES CONVERSATION</div>
+                    
+                    <div class="warning-box" style="background: #D1FAE5; border-color: #10B981; color: #065F46;">
+                        🤖 <strong>IA detects interest level</strong><br>
+                        API analyzes: keywords, tone, questions asked
+                    </div>
+                    
+                    <!-- SUB-BIFURCATION: Shows Interest -->
+                    <div style="background: #ECFDF5; padding: 15px; border-radius: 8px; margin: 15px 0; border: 2px solid #10B981;">
+                        <h4 style="color: #065F46; margin-bottom: 10px; text-align: center;">💚 SHOWS INTEREST</h4>
+                        
+                        <div class="highlight-box" style="background: #DBEAFE; border-color: #2563EB; margin-bottom: 15px;">
+                            <strong>❓ Preguntas para determinar preferencia de producto (en inglés)</strong><br>
+                            <a href="https://docs.google.com/document/d/19DxSfdd_tQaDdCFLHtGFrgrFlfzgQ3Fa/edit?usp=drive_link&ouid=116165366790340449250&rtpof=true&sd=true" target="_blank" style="display: inline-block; background: #2563EB; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-top: 8px; font-size: 0.8rem;">📋 Ver Preguntas</a>
+                        </div>
+                        
+                        <div class="node node-success" style="margin: 10px 0;">
+                            <div class="node-title">📤 Send Preferred Project Link</div>
+                            <div class="node-desc">Link de la promoción preferida identificada en conversación</div>
+                        </div>
+                        
+                        <div class="arrow">↓</div>
+                        
+                        <div class="node node-pulse">
+                            <div class="node-title">🌐 Access to PULSE</div>
+                            <div class="node-desc">Lead clicks link → lands on personalized page</div>
+                        </div>
+                        
+                        <div class="highlight-box" style="background: #FEF3C7; border-color: #F59E0B; margin-top: 15px;">
+                            <strong>⚠️ IF NO ACCESS TO PULSE:</strong><br>
+                            → Rescue sequence (see below)
+                        </div>
+                        
+                        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px; border: 2px dashed #10B981;">
+                            <h5 style="color: #065F46; margin-bottom: 10px;">🚨 RESCUE IF NO PULSE ACCESS:</h5>
+                            
+                            <div class="node node-rescue" style="margin: 8px 0;">
+                                <div class="timing-badge">+48h</div>
+                                <div class="node-title">Rescate 1: WhatsApp</div>
+                                <div class="node-desc" style="margin-top: 8px; font-size: 0.75rem;">
+                                    <code style="background: #F3F4F6; padding: 2px 6px; border-radius: 3px; display: block; margin: 4px 0;">https://novotelliving.com/?mlt=nvt_añadirteléfono</code>
+                                    <code style="background: #F3F4F6; padding: 2px 6px; border-radius: 3px; display: block; margin: 4px 0;">https://mardihills.com/?mlt=mh_añadirteléfono</code>
+                                    <span style="color: #DC2626; font-weight: 700; font-size: 0.7rem;">→ REDIRECCIONA A /a/</span>
+                                </div>
+                                <div style="margin-top: 12px; padding: 8px; background: #FEF3C7; border-left: 3px solid #F59E0B; border-radius: 4px; font-size: 0.75rem; font-weight: 600; color: #92400E;">
+                                    ⚠️ Elegir opción: Rescate conversacional OR Template
+                                </div>
+                                <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center;">
+                                    <span style="display: inline-block; background: #8B5CF6; color: white; padding: 6px 12px; border-radius: 4px; font-weight: 600; font-size: 0.75rem;">💬 Rescate conversacional</span>
+                                    <span style="color: #6B7280; font-weight: 700; font-size: 0.85rem;">OR</span>
+                                    <a href="https://drive.google.com/file/d/1u1bKOVEQ4jP0py8gMETNT9OUBa9nzHuj/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #EF4444; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 0.75rem;">📄 Template</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- SUB-BIFURCATION: No Interest -->
+                    <div style="background: #FEF2F2; padding: 15px; border-radius: 8px; margin: 15px 0; border: 2px solid #EF4444;">
+                        <h4 style="color: #991B1B; margin-bottom: 10px; text-align: center;">❌ NO INTEREST DETECTED</h4>
+                        
+                        <div class="node node-decision" style="margin: 10px 0;">
+                            <div class="timing-badge">48h wait</div>
+                            <div class="node-title">💾 Store Conversation</div>
+                            <div class="node-desc">IA summary saved to CRM</div>
+                        </div>
+                        
+                        <div class="highlight-box" style="background: #FEE2E2; border-color: #EF4444;">
+                            <strong>Next step:</strong> Move to nurturing sequence (future phase)
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PATH B: NO INICIA CONVERSACIÓN -->
+                <div class="path-container">
+                    <div class="path-title path-no">❌ NO RESPONSE</div>
+                    
+                    <div class="node node-rescue">
+                        <div class="timing-badge">+5 días</div>
+                        <div class="node-title">🚨 Rescate 1: WhatsApp</div>
+                        <div class="node-desc">Different angle - urgency</div>
+                        <a href="https://drive.google.com/file/d/1n78C__8v6EJKvRHouhCTHvsQHdmO97Za/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #EF4444; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-top: 8px; font-size: 0.8rem;">📄 Ver Template</a>
+                    </div>
+                    
+                    <div class="arrow">↓</div>
+                    
+                    <!-- MINI BIFURCACIÓN: SI RESPONDE -->
+                    <div class="warning-box" style="background: #D1FAE5; border-color: #10B981; color: #065F46;">
+                        🤖 <strong>IA detects interest level</strong><br>
+                        API analyzes: keywords, tone, questions asked
+                    </div>
+                    
+                    <!-- SUB-PATH: MUESTRA INTERÉS -->
+                    <div style="background: #ECFDF5; padding: 15px; border-radius: 8px; margin: 15px 0; border: 2px solid #10B981;">
+                        <h5 style="color: #065F46; margin-bottom: 10px; text-align: center; font-size: 0.9rem;">✅ RESPONDE Y MUESTRA INTERÉS</h5>
+                        
+                        <div class="node node-success" style="margin: 10px 0;">
+                            <div class="node-title">📤 Send Preferred Project Link</div>
+                            <div class="node-desc">Link de la promoción preferida identificada en conversación</div>
+                        </div>
+                        
+                        <div class="arrow" style="font-size: 1rem;">↓</div>
+                        
+                        <div style="text-align: center; font-size: 0.75rem; color: #065F46; background: #D1FAE5; padding: 8px; border-radius: 4px; font-weight: 600;">
+                            Continúa con rescates si NO accede a PULSE (ver arriba)
+                        </div>
+                    </div>
+                    
+                    <!-- SUB-PATH: NO MUESTRA INTERÉS -->
+                    <div style="background: #FEF2F2; padding: 15px; border-radius: 8px; margin: 15px 0; border: 2px solid #EF4444;">
+                        <h5 style="color: #991B1B; margin-bottom: 10px; text-align: center; font-size: 0.9rem;">❌ RESPONDE PERO NO MUESTRA INTERÉS</h5>
+                        
+                        <div class="node node-decision" style="margin: 10px 0;">
+                            <div class="timing-badge">48h wait</div>
+                            <div class="node-title">💾 Store Conversation</div>
+                            <div class="node-desc">IA summary saved to CRM</div>
+                        </div>
+                        
+                        <div class="highlight-box" style="background: #FEE2E2; border-color: #EF4444; font-size: 0.75rem;">
+                            <strong>Next step:</strong> Move to nurturing sequence (future phase)
+                        </div>
+                    </div>
+                    
+                    <!-- CONTINÚA SI NO RESPONDE -->
+                    <div class="warning-box" style="background: #FEE2E2; border-color: #EF4444; color: #991B1B;">
+                        ⏱️ SI NO RESPONDE: Wait 2 more days
+                    </div>
+                    
+                    <div class="arrow">↓</div>
+                    
+                    <!-- Still no response -->
+                    <div style="background: #F3F4F6; padding: 15px; border-radius: 8px; border: 2px solid #6B7280;">
+                        <h4 style="color: #374151; margin-bottom: 15px; text-align: center;">🤷 STILL NO RESPONSE</h4>
+                        
+                        <div class="node node-decision" style="margin: 10px 0;">
+                            <div class="node-title">💾 Update CRM</div>
+                            <div class="node-desc">Store non-response data</div>
+                            <div class="template-box" style="border-left-color: #6B7280;">
+                                <strong>CRM Fields:</strong><br>
+                                • whatsapp_sent: true<br>
+                                • whatsapp_opened: false<br>
+                                • rescue_attempts: 2<br>
+                                • next_action: email_rescue<br>
+                                • Tag: "whatsapp_non_responder"
+                            </div>
+                        </div>
+                        
+                        <div class="arrow">↓</div>
+                        
+                        <div class="node node-email">
+                            <div class="timing-badge">+7 días</div>
+                            <div class="node-title">📧 Email Rescue</div>
+                            <div class="node-desc">Last attempt via email channel</div>
+                            <a href="https://drive.google.com/file/d/1MfghZqB0iaclRSyGPdMfbmhnaz7zcwFE/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #6366F1; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-top: 8px; font-size: 0.8rem;">📄 Ver Template</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- FASE PULSE -->
+            <div class="phase-title">🌐 FASE PULSE - Educación & Engagement</div>
+            
+            <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #E5E7EB;">
+                <div style="text-align: center; margin: 20px 0;">
+                    <div style="font-size: 0.95rem; font-weight: 700; color: #1E3A8A; margin-bottom: 15px;">
+                        🎯 Lead explora una o ambas landings:
+                    </div>
+                </div>
+                
+                <div class="split-container">
+                    <div class="node node-pulse" style="border-color: #2563EB; background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);">
+                        <div class="node-title">🏨 NOVOTEL LIVING</div>
+                        <div class="node-desc">Brand recognition • Fast delivery</div>
+                    </div>
+                    
+                    <div class="node node-pulse" style="border-color: #D97706; background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);">
+                        <div class="node-title">💎 MARDI HILLS</div>
+                        <div class="node-desc">Boutique premium exclusivo</div>
+                    </div>
+                </div>
+                
+                <div class="arrow">↓</div>
+                
+                <div style="text-align: center;">
+                    <div class="node node-success" style="display: inline-block; max-width: 500px;">
+                        <div class="node-title">🎯 CTA: Schedule Consultation</div>
+                        <div class="node-desc">Botón en cada landing que lleva a SELECT</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- RESCATES PULSE SEGÚN PREFERENCIA -->
+            <div style="background: #FEF2F2; padding: 20px; border-radius: 10px; margin: 20px 0; border: 3px solid #EF4444;">
+                <h3 style="color: #991B1B; margin-bottom: 15px; text-align: center; font-size: 1.1rem;">🚨 RESCATES PULSE (Si NO avanza a SELECT)</h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 15px;">
+                    <!-- NOVOTEL PRIMARY -->
+                    <div style="background: #DBEAFE; padding: 15px; border-radius: 8px; border: 2px solid #2563EB;">
+                        <div style="text-align: center; margin-bottom: 10px;">
+                            <span style="background: #2563EB; color: white; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.8rem;">NOVOTEL PRIMARY</span>
+                        </div>
+                        
+                        <div class="node node-rescue" style="margin: 8px 0; font-size: 0.85rem;">
+                            <div class="timing-badge">+3 días</div>
+                            <div class="node-title" style="font-size: 0.85rem;">Rescate 1: WhatsApp</div>
+                            <div class="node-desc" style="margin-top: 6px; font-size: 0.7rem;">
+                                <code style="background: #F3F4F6; padding: 2px 4px; border-radius: 3px; font-size: 0.65rem;">https://novotelliving.com/?mlt=nvt_añadirteléfono</code>
+                                <span style="color: #DC2626; font-weight: 700; font-size: 0.65rem; display: block; margin-top: 2px;">→ REDIRECCIONA A /a/</span>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1j6rGWe0t5iXo0Teaae8RnAE9mx2Un-F_/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #EF4444; color: white; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-weight: 600; margin-top: 6px; font-size: 0.7rem;">📄 Ver Template</a>
+                        </div>
+                        
+                        <div class="node node-email" style="margin: 8px 0; font-size: 0.85rem;">
+                            <div class="timing-badge">+5 días</div>
+                            <div class="node-title" style="font-size: 0.85rem;">Rescate 2: Email</div>
+                            <div class="node-desc" style="margin-top: 6px; font-size: 0.7rem;">
+                                <code style="background: #F3F4F6; padding: 2px 4px; border-radius: 3px; font-size: 0.65rem;">https://novotelliving.com/?mlt=nvt_*|PHONE|*</code>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1cmJEybihdmkJIkXyjUgbsF0StVtGJQdV/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #6366F1; color: white; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-weight: 600; margin-top: 6px; font-size: 0.7rem;">📄 Ver Template</a>
+                        </div>
+                        
+                        <div class="node node-rescue" style="margin: 8px 0; font-size: 0.85rem;">
+                            <div class="timing-badge">+10 días</div>
+                            <div class="node-title" style="font-size: 0.85rem;">Rescate 3: WhatsApp Final</div>
+                            <div class="node-desc" style="margin-top: 6px; font-size: 0.7rem;">
+                                <code style="background: #F3F4F6; padding: 2px 4px; border-radius: 3px; font-size: 0.65rem;">https://novotelliving.com/configurator/schedule/?mlt=nvt_añadirteléfono</code>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1FdtIswkv-h592M9Hw2xM53vvKw47Jg7l/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #EF4444; color: white; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-weight: 600; margin-top: 6px; font-size: 0.7rem;">📄 Ver Template</a>
+                        </div>
+                    </div>
+                    
+                    <!-- MARDI PRIMARY -->
+                    <div style="background: #FEF3C7; padding: 15px; border-radius: 8px; border: 2px solid #D97706;">
+                        <div style="text-align: center; margin-bottom: 10px;">
+                            <span style="background: #D97706; color: white; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.8rem;">MARDI PRIMARY</span>
+                        </div>
+                        
+                        <div class="node node-rescue" style="margin: 8px 0; font-size: 0.85rem;">
+                            <div class="timing-badge">+3 días</div>
+                            <div class="node-title" style="font-size: 0.85rem;">Rescate 1: WhatsApp</div>
+                            <div class="node-desc" style="margin-top: 6px; font-size: 0.7rem;">
+                                <code style="background: #F3F4F6; padding: 2px 4px; border-radius: 3px; font-size: 0.65rem;">https://mardihills.com/?mlt=mh_añadirteléfono</code>
+                                <span style="color: #DC2626; font-weight: 700; font-size: 0.65rem; display: block; margin-top: 2px;">→ REDIRECCIONA A /a/</span>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1tDDGSE9FV4NfFu6WK29fwy8hKFSfwhnA/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #EF4444; color: white; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-weight: 600; margin-top: 6px; font-size: 0.7rem;">📄 Ver Template</a>
+                        </div>
+                        
+                        <div class="node node-email" style="margin: 8px 0; font-size: 0.85rem;">
+                            <div class="timing-badge">+5 días</div>
+                            <div class="node-title" style="font-size: 0.85rem;">Rescate 2: Email</div>
+                            <div class="node-desc" style="margin-top: 6px; font-size: 0.7rem;">
+                                <code style="background: #F3F4F6; padding: 2px 4px; border-radius: 3px; font-size: 0.65rem;">https://mardihills.com/?mlt=mh_*|PHONE|*</code>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1QYBJahXwKvZ-IpSDYMdOmxE7BYvjVY1Y/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #6366F1; color: white; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-weight: 600; margin-top: 6px; font-size: 0.7rem;">📄 Ver Template</a>
+                        </div>
+                        
+                        <div class="node node-rescue" style="margin: 8px 0; font-size: 0.85rem;">
+                            <div class="timing-badge">+10 días</div>
+                            <div class="node-title" style="font-size: 0.85rem;">Rescate 3: WhatsApp Final</div>
+                            <div class="node-desc" style="margin-top: 6px; font-size: 0.7rem;">
+                                <code style="background: #F3F4F6; padding: 2px 4px; border-radius: 3px; font-size: 0.65rem;">https://mardihills.com/configurator/schedule/?mlt=mh_añadirteléfono</code>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1hTlgmDy_UteVMZNODMckRU2KoK4A3SxR/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #EF4444; color: white; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-weight: 600; margin-top: 6px; font-size: 0.7rem;">📄 Ver Template</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- FASE SELECT -->
+            <div class="phase-title">⚙️ FASE SELECT - Cuestionario de Cualificación</div>
+            
+            <div class="node node-success" style="max-width: 600px; margin: 20px auto;">
+                <div class="node-title">📋 Cuestionario SELECT</div>
+                <div class="node-desc">Cuestionario de cualificación progresiva</div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <!-- CLASIFICACIÓN SEGÚN RESPUESTAS -->
+            <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0; border: 3px solid #8B5CF6;">
+                <h3 style="color: #6B21A8; margin-bottom: 15px; text-align: center;">🎯 CLASIFICACIÓN AUTOMÁTICA</h3>
+                
+                <div class="split-container">
+                    <!-- HYPER-QUALIFIED -->
+                    <div style="background: #ECFDF5; padding: 20px; border-radius: 10px; border: 3px solid #10B981;">
+                        <div style="text-align: center; margin-bottom: 15px; background: #10B981; color: white; padding: 12px; border-radius: 8px; font-weight: 700;">
+                            ⭐ HYPER-QUALIFIED
+                        </div>
+                        
+                        <div class="highlight-box" style="background: #D1FAE5; border-color: #10B981; font-size: 0.85rem;">
+                            <strong>Criterios (cumple TODOS):</strong><br>
+                            ✅ Tiene interés confirmado<br>
+                            ✅ Configuración completada O info extraída<br>
+                            ✅ Solicita cita (formulario/URL) O solicita hablar con agente
+                        </div>
+                        
+                        <div class="node node-success" style="margin: 15px 0;">
+                            <div class="node-title">🚀 Acción Inmediata</div>
+                            <div class="node-desc">CRM Update + Alert sales team <15min</div>
+                        </div>
+                        
+                        <div class="highlight-box" style="background: #FEF3C7; border-color: #F59E0B; margin-top: 10px; font-size: 0.8rem;">
+                            <strong>📞 Sales Team Action:</strong><br>
+                            Contact lead via preferred channel within 24h<br>
+                            Full context available in CRM
+                        </div>
+                    </div>
+                    
+                    <!-- QUALIFIED (señales menores) -->
+                    <div style="background: #FFFBEB; padding: 20px; border-radius: 10px; border: 3px solid #F59E0B;">
+                        <div style="text-align: center; margin-bottom: 15px; background: #F59E0B; color: white; padding: 12px; border-radius: 8px; font-weight: 700;">
+                            🟡 QUALIFIED (Señales Menores)
+                        </div>
+                        
+                        <div class="highlight-box" style="background: #FEF3C7; border-color: #F59E0B; font-size: 0.85rem;">
+                            <strong>Criterios:</strong><br>
+                            ⚠️ Muestra interés pero NO cumple todos los criterios de hyper
+                        </div>
+                        
+                        <div class="node node-decision" style="margin: 15px 0;">
+                            <div class="node-title">💾 CRM Update</div>
+                            <div class="node-desc">Status: "qualified" + Scoring + Tagging</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- RESCATES SELECT (NO COMPLETA) - DIFERENCIADOS POR PROYECTO -->
+            <div style="background: #FEF2F2; padding: 20px; border-radius: 10px; margin: 20px 0; border: 3px solid #EF4444;">
+                <h3 style="color: #991B1B; margin-bottom: 15px; text-align: center; font-size: 1.1rem;">🚨 RESCATES SELECT - Diferenciados por Proyecto Preferido</h3>
+                
+                <div class="warning-box" style="background: #FEE2E2; border-color: #EF4444; color: #991B1B; font-size: 0.85rem;">
+                    <strong>Trigger:</strong> Lead entró a SELECT pero abandonó<br>
+                    💡 <strong>Insight:</strong> Mostró interés alto (entró a SELECT) pero se estancó
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 20px;">
+                    <!-- COLUMNA 1: NOVOTEL PRIMARY -->
+                    <div style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); padding: 20px; border-radius: 12px; border: 3px solid #2563EB; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <div style="text-align: center; margin-bottom: 20px; background: #2563EB; color: white; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            🏨 NOVOTEL LIVING PRIMARY
+                        </div>
+                        
+                        <!-- Rescate 1 Novotel -->
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #2563EB; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                                <div style="font-weight: 700; color: #1E40AF; font-size: 0.9rem;">📱 Rescate 1: WhatsApp</div>
+                                <div style="background: #EF4444; color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">+48h</div>
+                            </div>
+                            <div style="font-size: 0.7rem; color: #64748B; margin-bottom: 6px;">
+                                <code style="background: #F3F4F6; padding: 2px 4px; border-radius: 3px; font-size: 0.65rem;">https://novotelliving.com/configurator/?mlt=nvt_añadirteléfono</code>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1qR5OLC-khsKbpb_Frw5nrZOwWTigzYeO/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #EF4444; color: white; padding: 4px 8px; border-radius: 4px; text-decoration: none; font-weight: 600; margin-top: 6px; font-size: 0.65rem;">📄 Ver Template</a>
+                        </div>
+                        
+                        <!-- Rescate 2 Novotel -->
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #2563EB; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                                <div style="font-weight: 700; color: #1E40AF; font-size: 0.9rem;">📧 Rescate 2: Email</div>
+                                <div style="background: #EF4444; color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">+3 días</div>
+                            </div>
+                            <div style="font-size: 0.7rem; color: #64748B; margin-bottom: 6px;">
+                                <code style="background: #F3F4F6; padding: 2px 4px; border-radius: 3px; font-size: 0.65rem;">https://novotelliving.com/configurator/?mlt=nvt_*|PHONE|*</code>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1UY0Yfd-yOiBgJC0MTrj7gtt8Cu3IVzrW/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #6366F1; color: white; padding: 4px 8px; border-radius: 4px; text-decoration: none; font-weight: 600; margin-top: 6px; font-size: 0.65rem;">📄 Ver Template</a>
+                        </div>
+                        
+                        <!-- Rescate 3 Novotel -->
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #2563EB; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                                <div style="font-weight: 700; color: #1E40AF; font-size: 0.9rem;">📱 Rescate 3: WhatsApp Final</div>
+                                <div style="background: #EF4444; color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">+7 días</div>
+                            </div>
+                            <div style="font-size: 0.7rem; color: #64748B; margin-bottom: 6px;">
+                                <code style="background: #F3F4F6; padding: 2px 4px; border-radius: 3px; font-size: 0.65rem;">https://novotelliving.com/configurator/schedule/?mlt=nvt_añadirteléfono</code>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1Ycq1G2WvpmLSoqex2l6vKK_PRWwogTpW/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #EF4444; color: white; padding: 4px 8px; border-radius: 4px; text-decoration: none; font-weight: 600; margin-top: 6px; font-size: 0.65rem;">📄 Ver Template</a>
+                        </div>
+                        
+                        <div style="text-align: center; background: #DBEAFE; color: #1E40AF; padding: 10px; border-radius: 6px; font-weight: 700; font-size: 0.8rem;">
+                            ✅ Si completa → HYPER-QUALIFIED
+                        </div>
+                    </div>
+                    
+                    <!-- COLUMNA 2: MARDI PRIMARY -->
+                    <div style="background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%); padding: 20px; border-radius: 12px; border: 3px solid #D97706; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <div style="text-align: center; margin-bottom: 20px; background: #D97706; color: white; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            💎 MARDI HILLS PRIMARY
+                        </div>
+                        
+                        <!-- Rescate 1 Mardi -->
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #D97706; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                                <div style="font-weight: 700; color: #92400E; font-size: 0.9rem;">📱 Rescate 1: WhatsApp</div>
+                                <div style="background: #EF4444; color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">+48h</div>
+                            </div>
+                            <div style="font-size: 0.7rem; color: #64748B; margin-bottom: 6px;">
+                                <code style="background: #F3F4F6; padding: 2px 4px; border-radius: 3px; font-size: 0.65rem;">https://mardihills.com/configurator/?mlt=mh_añadirteléfono</code>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1VsDMYsFqRZuuCg4gAhX7JlF9cdbraUZ6/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #EF4444; color: white; padding: 4px 8px; border-radius: 4px; text-decoration: none; font-weight: 600; margin-top: 6px; font-size: 0.65rem;">📄 Ver Template</a>
+                        </div>
+                        
+                        <!-- Rescate 2 Mardi -->
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #D97706; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                                <div style="font-weight: 700; color: #92400E; font-size: 0.9rem;">📧 Rescate 2: Email</div>
+                                <div style="background: #EF4444; color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">+3 días</div>
+                            </div>
+                            <div style="font-size: 0.7rem; color: #64748B; margin-bottom: 6px;">
+                                <code style="background: #F3F4F6; padding: 2px 4px; border-radius: 3px; font-size: 0.65rem;">https://mardihills.com/configurator/?mlt=mh_*|PHONE|*</code>
+                            </div>
+                            <a href="https://drive.google.com/file/d/19dMmwi2ce5P5B-QMKvo8XvfcWvKDO9pk/view?usp=drive_link" target="_blank" class="template-link" style="display: inline-block; background: #6366F1; color: white; padding: 4px 8px; border-radius: 4px; text-decoration: none; font-weight: 600; margin-top: 6px; font-size: 0.65rem;">📄 Ver Template</a>
+                        </div>
+                        
+                        <!-- Rescate 3 Mardi -->
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #D97706; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                                <div style="font-weight: 700; color: #92400E; font-size: 0.9rem;">📱 Rescate 3: WhatsApp Final</div>
+                                <div style="background: #EF4444; color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">+7 días</div>
+                            </div>
+                            <div style="font-size: 0.7rem; color: #64748B; margin-bottom: 6px;">
+                                <code style="background: #F3F4F6; padding: 2px 4px; border-radius: 3px; font-size: 0.65rem;">https://mardihills.com/configurator/schedule/?mlt=mh_añadirteléfono</code>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1FX_enuSMj_ykrAQg4elHQYT9kflliX9d/view?usp=drive_link" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #EF4444; color: white; padding: 4px 8px; border-radius: 4px; text-decoration: none; font-weight: 600; margin-top: 6px; font-size: 0.65rem;">📄 Ver Template</a>
+                        </div>
+                        
+                        <div style="text-align: center; background: #FEF3C7; color: #92400E; padding: 10px; border-radius: 6px; font-weight: 700; font-size: 0.8rem;">
+                            ✅ Si completa → HYPER-QUALIFIED
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="highlight-box" style="margin-top: 20px; font-size: 0.85rem; background: #F0F9FF; border-color: #0EA5E9;">
+                    <strong>✅ Si completa tras rescate:</strong> → HYPER-QUALIFIED (Alert sales <15min)<br>
+                    <strong>❌ Si no completa tras 3 rescates:</strong> → Tag "qualified_stalled"
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const nodes = document.querySelectorAll('.node');
+            nodes.forEach((node, index) => {
+                node.style.opacity = '0';
+                node.style.transform = 'translateY(10px)';
+                setTimeout(() => {
+                    node.style.transition = 'all 0.4s ease';
+                    node.style.opacity = '1';
+                    node.style.transform = 'translateY(0)';
+                }, index * 40);
+            });
+            
+            nodes.forEach(node => {
+                node.addEventListener('click', () => {
+                    node.style.transform = 'scale(1.03)';
+                    setTimeout(() => {
+                        node.style.transform = '';
+                    }, 200);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
